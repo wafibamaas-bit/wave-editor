@@ -226,7 +226,7 @@ export const MobileSectionBar: React.FC<{
 }> = ({ activeSection, onChangeSection }) => {
   return (
     <nav
-      className="md:hidden shrink-0 grid grid-cols-5 border-t border-[#232732] bg-[#0b0d12] pb-safe select-none"
+      className="md:hidden shrink-0 grid grid-cols-5 border-t border-[#232732] bg-[#0b0d12] pb-12 pt-1 relative z-30 select-none shadow-[0_-10px_25px_rgba(0,0,0,0.6)]"
       aria-label="أقسام التطبيق"
     >
       {MOBILE_SECTIONS.map((s) => {
