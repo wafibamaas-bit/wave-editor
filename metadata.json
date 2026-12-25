@@ -1,0 +1,6 @@
+{
+  "name": "WAVE EDITOR",
+  "description": "Professional GPU-accelerated photo and video editing studio with 240+ customizable shaders, live effect previews, and timeline keyframing.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
