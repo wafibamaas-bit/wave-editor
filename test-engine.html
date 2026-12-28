@@ -1,0 +1,127 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WAVE EDITOR - Engine G Test</title>
+<style>
+:root{color-scheme:dark}
+body{margin:0;padding:18px;background:#101014;color:#fff;font-family:Arial}
+h2{color:#ff315b}
+button{width:100%;padding:14px;margin:6px 0;background:#24242d;color:white;border:1px solid #ff315b;border-radius:9px;font-size:15px}
+canvas{width:100%;background:#050505;margin-top:12px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#080808;padding:12px;border-radius:8px;font-size:12px}
+</style>
+</head>
+<body>
+<h2>WAVE EDITOR</h2>
+<p>اختبار مستقل لمحرك G</p>
+
+<button onclick="runCreate()">1. إنشاء محرك G</button>
+<button onclick="runImage()">2. تحميل صورة</button>
+<button onclick="runBlur()">3. اختبار Blur</button>
+<button onclick="runGlow()">4. اختبار Glow</button>
+<button onclick="runKeep()">5. اختبار Keep / Pass</button>
+<button onclick="runResize()">6. اختبار Resize</button>
+<button onclick="runDispose()">7. اختبار Dispose</button>
+
+<canvas id="canvas" width="800" height="600"></canvas>
+<h3>نتائج الاختبار</h3>
+<pre id="log">جاهز...</pre>
+
+<script src="./engine-g.js"></script>
+<script>
+const canvas=document.getElementById("canvas");
+const output=document.getElementById("log");
+let G=null;
+
+function report(s){
+ output.textContent+="\n"+s;
+}
+
+function runCreate(){
+ try{
+  if(typeof initEngineG==="function"){
+   G=initEngineG(canvas);
+  }else if(typeof createEngineG==="function"){
+   G=createEngineG(canvas);
+  }else{
+   throw Error("لم يتم العثور على دالة إنشاء المحرك");
+  }
+  if(!G)throw Error("المحرك لم يتم إنشاؤه");
+  report("تم إنشاء المحرك");
+  report("الواجهات: "+Object.keys(G).join(", "));
+ }catch(e){report("فشل الإنشاء: "+e.message)}
+}
+
+function runImage(){
+ if(!G)return report("أنشئ المحرك أولاً");
+ const img=new Image();
+ img.crossOrigin="anonymous";
+ img.onload=()=>{
+  try{
+   if(typeof G.setSourceImage!=="function")throw Error("setSourceImage غير موجودة");
+   G.setSourceImage(img);
+   report("تم تحميل الصورة");
+  }catch(e){report("خطأ الصورة: "+e.message)}
+ };
+ img.onerror=()=>report("فشل تحميل الصورة");
+ img.src="https://picsum.photos/800/600";
+}
+
+function runBlur(){
+ if(!G)return report("أنشئ المحرك أولاً");
+ try{
+  if(typeof G.applyEffect!=="function")throw Error("applyEffect غير موجودة");
+  G.applyEffect("blur",10);
+  report("تم إرسال طلب Blur");
+ }catch(e){report("Blur: "+e.message)}
+}
+
+function runGlow(){
+ if(!G)return report("أنشئ المحرك أولاً");
+ try{
+  if(typeof G.applyEffect!=="function")throw Error("applyEffect غير موجودة");
+  G.applyEffect("glow",1);
+  report("تم إرسال طلب Glow");
+ }catch(e){report("Glow: "+e.message)}
+}
+
+function runKeep(){
+ if(!G)return report("أنشئ المحرك أولاً");
+ try{
+  ["keep","pass","present"].forEach(name=>{
+   if(typeof G[name]==="function")G[name]();
+   else report("واجهة غير متوفرة: "+name);
+  });
+  report("انتهى اختبار الواجهات");
+ }catch(e){report("Keep/Pass: "+e.message)}
+}
+
+function runResize(){
+ if(!G)return report("أنشئ المحرك أولاً");
+ try{
+  if(typeof G.resize!=="function")throw Error("resize غير موجودة");
+  G.resize(400,300);
+  report("تم استدعاء Resize");
+ }catch(e){report("Resize: "+e.message)}
+}
+
+function runDispose(){
+ if(!G)return report("لا يوجد محرك");
+ try{
+  if(typeof G.dispose!=="function")throw Error("dispose غير موجودة");
+  G.dispose();
+  G=null;
+  report("تم استدعاء Dispose");
+ }catch(e){report("Dispose: "+e.message)}
+}
+
+window.addEventListener("error",e=>report("JS ERROR: "+e.message));
+window.addEventListener("unhandledrejection",e=>report("PROMISE ERROR: "+e.reason));
+canvas.addEventListener("webglcontextlost",()=>report("WEBGL CONTEXT LOST"));
+report("صفحة الاختبار جاهزة");
+</script>
+</body>
+</html>
